@@ -70,3 +70,8 @@ def total_spent_paise(conn: sqlite3.Connection, guest_id: int) -> int:
     return conn.execute(
         "SELECT COALESCE(SUM(final_bill_paise), 0) FROM bookings "
         "WHERE guest_id = ? AND status = 'CHECKED_OUT'", (guest_id,)).fetchone()[0]
+
+
+def set_loyalty_points(conn: sqlite3.Connection, guest_id: int, points: int) -> None:
+    """Save the guest's loyalty points balance."""
+    conn.execute("UPDATE guests SET loyalty_points = ? WHERE id = ?", (points, guest_id))

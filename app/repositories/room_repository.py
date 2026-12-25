@@ -62,3 +62,25 @@ def search_rooms(conn: sqlite3.Connection, hotel_id: int, room_type: str | None,
         values.append(floor)
     sql += " ORDER BY t.base_price_paise " + ("DESC" if descending else "ASC") + ", r.room_number"
     return conn.execute(sql, values).fetchall()
+
+
+def find_room(conn: sqlite3.Connection, room_id: int) -> sqlite3.Row | None:
+    """One room with its hotel, status, price per night and whether its hotel is active."""
+    return conn.execute(
+        "SELECT r.id, r.hotel_id, r.room_number, r.status, t.base_price_paise AS price_paise, "
+        "h.is_active AS hotel_is_active "
+        "FROM rooms r JOIN room_types t ON t.id = r.room_type_id JOIN hotels h ON h.id = r.hotel_id "
+        "WHERE r.id = ?", (room_id,)).fetchone()
+
+
+def set_status(conn: sqlite3.Connection, room_id: int, status: str) -> None:
+    """Change the status of a room (Available, Occupied, Needs Cleaning, Under Maintenance)."""
+    conn.execute("UPDATE rooms SET status = ? WHERE id = ?", (status, room_id))
+
+
+def list_rooms_with_status(conn: sqlite3.Connection, hotel_id: int, status: str) -> list[sqlite3.Row]:
+    """Rooms of a hotel that have this status."""
+    return conn.execute(
+        "SELECT r.id, r.room_number, t.name AS room_type, r.floor, t.base_price_paise AS price_paise, r.status "
+        "FROM rooms r JOIN room_types t ON t.id = r.room_type_id "
+        "WHERE r.hotel_id = ? AND r.status = ? ORDER BY r.room_number", (hotel_id, status)).fetchall()

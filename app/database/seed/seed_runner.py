@@ -2,7 +2,8 @@
 import sqlite3
 
 from app.database.connection import transaction
-from app.database.seed import seed_demo_guests, seed_hotels, seed_settings, seed_users
+from app.database.seed import (seed_demo_codes, seed_demo_guests, seed_hotels, seed_settings,
+                               seed_users)
 from app.repositories import hotel_repository
 
 
@@ -22,4 +23,5 @@ def seed_if_needed(conn: sqlite3.Connection) -> bool:
             seed_users.seed(conn)
     with transaction(conn):
         seed_demo_guests.seed(conn)   # skips guests that already exist
+        seed_demo_codes.seed(conn)    # skips codes that already exist
     return created

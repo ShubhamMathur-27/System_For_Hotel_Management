@@ -70,7 +70,7 @@ def test_guest_sees_only_own_stays_and_points(db, guest_user, monkeypatch, capsy
 def test_guest_menu_has_no_staff_options(db, guest_user, monkeypatch, capsys):
     from app.menus import guest_menu
     run = make_runner(db, guest_user, monkeypatch, capsys)
-    out = run(guest_menu.run, ["5"])                    # 5 = Log out
+    out = run(guest_menu.run, ["9"])                    # 9 = Log out (last option)
     assert "My stays and points" in out
     assert "Guest management" not in out
 
@@ -78,4 +78,4 @@ def test_guest_menu_has_no_staff_options(db, guest_user, monkeypatch, capsys):
 def test_staff_menu_has_guest_management(db, admin_user, monkeypatch, capsys):
     from app.menus import admin_menu
     run = make_runner(db, admin_user, monkeypatch, capsys)
-    assert "Guest management" in run(admin_menu.run, ["4"])   # 4 = Log out
+    assert "Guest management" in run(admin_menu.run, ["8"])   # 8 = Log out (last option)

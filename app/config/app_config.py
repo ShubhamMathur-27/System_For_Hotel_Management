@@ -44,3 +44,8 @@ def get_ai_provider() -> str:
 def get_ai_api_key() -> str:
     """Return the AI key, or an empty text if none is set."""
     return get_value("AI_API_KEY")
+
+
+def get_invoice_folder() -> Path:
+    """The folder where invoice text files are saved."""
+    return PROJECT_ROOT / "data" / "invoices"

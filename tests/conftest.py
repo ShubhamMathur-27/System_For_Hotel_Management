@@ -72,3 +72,15 @@ def staff_env(monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "AdminPass123")
     monkeypatch.setenv("RECEPTIONIST_USERNAME", "reception")
     monkeypatch.setenv("RECEPTIONIST_PASSWORD", "DeskPass123")
+
+
+@pytest.fixture
+def booking_db(staff_db, fake_clock):
+    """Settings, 28 hotels, admin + receptionist, and 'now' = 2026-03-01 (a Sunday).
+    Hotel 1 has rooms 1-2 Standard (Rs. 3000), 3-4 Deluxe, 5-6 Premium, 7-8 Suite."""
+    from datetime import datetime
+    from app.database.seed import seed_hotels, seed_settings
+    seed_settings.seed(staff_db)
+    seed_hotels.seed(staff_db)
+    fake_clock(datetime(2026, 3, 1, 10, 0, 0))
+    return staff_db
