@@ -46,3 +46,20 @@ def list_booking_services(conn: sqlite3.Connection, booking_id: int) -> list[sql
     return conn.execute(
         "SELECT s.name, l.quantity, l.unit_price_paise FROM booking_services l "
         "JOIN services s ON s.id = l.service_id WHERE l.booking_id = ? ORDER BY l.id", (booking_id,)).fetchall()
+
+
+def service_name_taken(conn: sqlite3.Connection, name: str) -> bool:
+    """True if a service has this name (capital letters do not matter)."""
+    row = conn.execute("SELECT 1 FROM services WHERE LOWER(name) = LOWER(?)", (name,)).fetchone()
+    return row is not None
+
+
+def update_service_price(conn: sqlite3.Connection, service_id: int, price_paise: int) -> None:
+    """Save a new service price (saved stay lines keep their own price)."""
+    conn.execute("UPDATE services SET price_paise = ? WHERE id = ?", (price_paise, service_id))
+
+
+def set_service_active(conn: sqlite3.Connection, service_id: int, is_active: bool) -> None:
+    """Switch a service on or off."""
+    conn.execute("UPDATE services SET is_active = ? WHERE id = ?",
+                 (1 if is_active else 0, service_id))

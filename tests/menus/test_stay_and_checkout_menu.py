@@ -109,7 +109,7 @@ def test_full_check_out_with_code_services_and_invoice(staff_run, booking_db, ad
     discount_repository.add_code(booking_db, "WELCOME10", 10, "2026-12-31", 100)
     stay_service.add_service(booking_db, admin_user, checked_in.id, 1, 2)
     out = staff_run(checkout_menu.checkout_action,
-                    ["BK000001", "1", "", "NOPE", "welcome10", "1", "y"])
+                    ["BK000001", "1", "", "NOPE", "welcome10", "1", "y", "n"])
     assert "Discount code is not valid." in out                     # wrong code reported at once
     assert "Final bill" in out and "Balance to collect" in out
     assert "Check-out complete. Invoice saved to" in out
@@ -140,7 +140,7 @@ def test_bad_time_and_points_asked_again(staff_run, booking_db, checked_in, gues
 
 def test_refund_message_when_balance_is_negative(staff_run, booking_db, checked_in):
     discount_repository.add_code(booking_db, "FREE100", 100, "2026-12-31", 5)
-    out = staff_run(checkout_menu.checkout_action, ["BK000001", "1", "", "FREE100", "1", "y"])
+    out = staff_run(checkout_menu.checkout_action, ["BK000001", "1", "", "FREE100", "1", "y", "n"])
     assert "Return Rs. 500.00 to the guest." in out
 
 
@@ -150,7 +150,7 @@ def test_nothing_to_check_out_for_a_booked_guest(staff_run, booking):
 
 def test_guest_sees_own_invoice(staff_run, guest_run, booking_db, checked_in):
     assert "You have no invoices yet." in guest_run(invoice_view.my_invoices_action, [])
-    staff_run(checkout_menu.checkout_action, ["BK000001", "1", "", "", "1", "y"])
+    staff_run(checkout_menu.checkout_action, ["BK000001", "1", "", "", "1", "y", "n"])
     out = guest_run(invoice_view.my_invoices_action, ["1"])
     assert "HOTEL BOOKING SYSTEM - INVOICE" in out and "Ravi Kumar" in out
 
@@ -159,5 +159,5 @@ def test_menus_show_the_right_options(booking_db, admin_user, guest_user, monkey
     run = runner(booking_db, admin_user, monkeypatch, capsys)
     assert "Check-out and invoice" in run(front_desk_menu.run, ["7"])
     guest = runner(booking_db, guest_user, monkeypatch, capsys)
-    out = guest(guest_menu.run, ["9"])
+    out = guest(guest_menu.run, ["10"])
     assert "My invoices" in out and "Front desk" not in out

@@ -61,3 +61,34 @@ def list_hotel_summaries(conn: sqlite3.Connection, city_id: int) -> list[sqlite3
             ORDER BY h.name""",
         (city_id,),
     ).fetchall()
+
+
+def find_hotel(conn: sqlite3.Connection, hotel_id: int) -> sqlite3.Row | None:
+    """One hotel, active or not, or None."""
+    return conn.execute(
+        "SELECT id, city_id, name, is_active FROM hotels WHERE id = ?", (hotel_id,)).fetchone()
+
+
+def list_all_hotels(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    """Every hotel (also switched off ones) with its city name, for the Admin."""
+    return conn.execute(
+        "SELECT h.id, h.name, c.name AS city_name, h.is_active FROM hotels h "
+        "JOIN cities c ON c.id = h.city_id ORDER BY c.name, h.name").fetchall()
+
+
+def name_is_taken(conn: sqlite3.Connection, name: str, except_hotel_id: int = 0) -> bool:
+    """True if another hotel has this name (capital letters do not matter)."""
+    row = conn.execute(
+        "SELECT 1 FROM hotels WHERE LOWER(name) = LOWER(?) AND id != ?",
+        (name, except_hotel_id)).fetchone()
+    return row is not None
+
+
+def rename_hotel(conn: sqlite3.Connection, hotel_id: int, name: str) -> None:
+    """Save a new hotel name."""
+    conn.execute("UPDATE hotels SET name = ? WHERE id = ?", (name, hotel_id))
+
+
+def set_hotel_active(conn: sqlite3.Connection, hotel_id: int, is_active: bool) -> None:
+    """Switch a hotel on or off (hotels are never deleted)."""
+    conn.execute("UPDATE hotels SET is_active = ? WHERE id = ?", (1 if is_active else 0, hotel_id))

@@ -49,3 +49,18 @@ def get_ai_api_key() -> str:
 def get_invoice_folder() -> Path:
     """The folder where invoice text files are saved."""
     return PROJECT_ROOT / "data" / "invoices"
+
+
+def get_ai_model() -> str:
+    """The AI model name from .env (AI_MODEL). Empty means the provider's own default."""
+    return get_value("AI_MODEL")
+
+
+def get_backup_folder() -> Path:
+    """The folder where database backups are saved."""
+    return PROJECT_ROOT / "data" / "backups"
+
+
+def get_export_folder() -> Path:
+    """The folder where CSV files are saved."""
+    return PROJECT_ROOT / "data" / "exports"

@@ -158,3 +158,22 @@ def find_invoice_row(conn: sqlite3.Connection, booking_id: int) -> sqlite3.Row |
         "FROM bookings b JOIN guests g ON g.id = b.guest_id JOIN rooms r ON r.id = b.room_id "
         "JOIN room_types t ON t.id = r.room_type_id JOIN hotels h ON h.id = r.hotel_id "
         "LEFT JOIN discount_codes c ON c.id = b.discount_code_id WHERE b.id = ?", (booking_id,)).fetchone()
+
+
+def mark_checked_out_simple(conn: sqlite3.Connection, booking_id: int) -> None:
+    """Demo data only: set a booking to CHECKED_OUT without a bill."""
+    conn.execute("UPDATE bookings SET status = 'CHECKED_OUT' WHERE id = ?", (booking_id,))
+
+
+def count_open_bookings_of_hotel(conn: sqlite3.Connection, hotel_id: int) -> int:
+    """Bookings of a hotel that are BOOKED or CHECKED_IN (not finished yet)."""
+    return conn.execute(
+        "SELECT COUNT(*) FROM bookings b JOIN rooms r ON r.id = b.room_id "
+        "WHERE r.hotel_id = ? AND b.status IN ('BOOKED', 'CHECKED_IN')", (hotel_id,)).fetchone()[0]
+
+
+def count_future_bookings_of_room(conn: sqlite3.Connection, room_id: int, today: str) -> int:
+    """BOOKED bookings of a room that have not started yet."""
+    return conn.execute(
+        "SELECT COUNT(*) FROM bookings WHERE room_id = ? AND status = 'BOOKED' "
+        "AND check_in_date >= ?", (room_id, today)).fetchone()[0]

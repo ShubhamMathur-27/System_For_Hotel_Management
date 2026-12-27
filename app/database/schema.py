@@ -1,4 +1,5 @@
 """CREATE TABLE statements for all 16 tables (see docs/06_DATABASE_DESIGN.md)."""
+import re
 import sqlite3
 
 SCHEMA_VERSION = 1
@@ -148,3 +149,8 @@ def create_tables(conn: sqlite3.Connection) -> None:
     has_version = conn.execute("SELECT 1 FROM schema_info").fetchone()
     if not has_version:
         conn.execute("INSERT INTO schema_info (version) VALUES (?)", (SCHEMA_VERSION,))
+
+
+def table_names() -> list[str]:
+    """The names of all our tables (used to check a backup file before restoring it)."""
+    return [re.search(r"CREATE TABLE IF NOT EXISTS (\w+)", text).group(1) for text in _TABLES]

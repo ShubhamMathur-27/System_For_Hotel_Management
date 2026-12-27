@@ -36,6 +36,8 @@ def test_first_start_creates_demo_guests_and_second_start_does_not_double(db, st
 
 def test_old_database_without_demo_guests_gets_them(db, staff_env):
     seed_if_needed(db)
+    db.execute("DELETE FROM feedback")
+    db.execute("DELETE FROM bookings")
     db.execute("DELETE FROM guests")
     seed_if_needed(db)
     assert count(db, "guests") == 40

@@ -5,11 +5,6 @@ from app.services import invoice_service
 from app.utils import console
 
 
-def offer_feedback(conn, session, booking_id: int) -> None:
-    """Hook for phase 7: the feedback form will be offered here, after the invoice."""
-    return None
-
-
 def show_invoice(conn, session, booking_id: int) -> None:
     """Print the invoice of a finished stay."""
     console.print_message("")

@@ -23,3 +23,7 @@ class NotFoundError(AppError):
 
 class BusinessRuleError(AppError):
     """The input is fine, but a business rule says no."""
+
+
+class AiError(AppError):
+    """The AI helper failed (no internet, too slow, bad answer). We then use the fallback."""

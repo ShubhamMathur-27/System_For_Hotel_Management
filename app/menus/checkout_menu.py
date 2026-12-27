@@ -1,7 +1,8 @@
 """Front-desk screen: check-out with the final bill."""
 from app import messages
 from app.menus.booking_picker import pick_booking
-from app.menus.invoice_view import offer_feedback, show_invoice
+from app.menus.feedback_menu import offer_feedback
+from app.menus.invoice_view import show_invoice
 from app.models.bill import Bill, CheckoutRequest
 from app.models.booking import STATUS_CHECKED_IN
 from app.services import billing_service, discount_service, payment_service

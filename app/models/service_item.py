@@ -9,11 +9,13 @@ class ServiceItem:
     id: int
     name: str
     price_paise: int
+    is_active: bool = True
 
     @classmethod
     def from_row(cls, row: sqlite3.Row) -> "ServiceItem":
-        """Build a ServiceItem from a database row."""
-        return cls(row["id"], row["name"], row["price_paise"])
+        """Build a ServiceItem from a database row (is_active is optional in the row)."""
+        is_active = bool(row["is_active"]) if "is_active" in row.keys() else True
+        return cls(row["id"], row["name"], row["price_paise"], is_active)
 
 
 @dataclass

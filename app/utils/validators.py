@@ -95,3 +95,18 @@ def validate_rating(value) -> int:
 def validate_date(text) -> date:
     """Date: real calendar date as YYYY-MM-DD."""
     return parse_date(_clean(text))
+
+
+_TITLE_EXTRA = " .-'&"
+
+
+def validate_title(text, minimum: int, maximum: int) -> str:
+    """A name of a hotel, room type, season or service: letters, digits, spaces and . - ' &
+    (it must start with a letter or digit; extra spaces inside are squeezed)."""
+    cleaned = " ".join(_clean(text).split())
+    valid_length = minimum <= len(cleaned) <= maximum
+    if not valid_length or not cleaned[0].isalnum():
+        raise ValidationError(messages.NAME_LENGTH.format(min=minimum, max=maximum))
+    if not all(c.isalnum() or c in _TITLE_EXTRA for c in cleaned):
+        raise ValidationError(messages.NAME_LENGTH.format(min=minimum, max=maximum))
+    return cleaned

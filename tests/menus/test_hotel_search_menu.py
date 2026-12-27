@@ -23,9 +23,9 @@ def screen(db, guest_user, monkeypatch, capsys):
 
 
 # City list is alphabetical: 1 Ahmedabad, 2 Bangalore, 3 Chennai, 4 Delhi, 5 Jaipur, 6 Kolkata, 7 Mumbai, 8 Back.
-# Hotel list: 4 hotels, 5 = Back to cities.  Room-type list: 1 Any, 2 Standard, 3 Deluxe, 4 Premium, 5 Suite.
+# Hotel list: 4 hotels, 5 = Ask AI, 6 = Back to cities.  Room-type list: 1 Any, 2 Standard, 3 Deluxe, 4 Premium, 5 Suite.
 def test_hotel_list_shows_no_reviews_and_prices(screen):
-    out = screen(["7", "5", "8"])
+    out = screen(["7", "6", "8"])
     assert "Marine Drive Grand" in out
     assert "No reviews yet" in out
     assert "Rs. 3,000.00" in out

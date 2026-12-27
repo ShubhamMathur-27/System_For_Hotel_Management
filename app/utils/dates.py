@@ -8,6 +8,7 @@ from app.errors import ValidationError
 DATE_FORMAT = "%Y-%m-%d"
 _DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _TIME_PATTERN = re.compile(r"^\d{1,2}:\d{2}$")
+_MONTH_PATTERN = re.compile(r"^\d{4}-\d{2}$")
 FRIDAY = 4
 SATURDAY = 5
 
@@ -21,6 +22,17 @@ def parse_date(text: str) -> date:
         return datetime.strptime(cleaned, DATE_FORMAT).date()
     except ValueError:  # e.g. 2026-02-30
         raise ValidationError(messages.INVALID_DATE)
+
+
+def parse_month(text: str) -> date:
+    """Turn 'YYYY-MM' into the first day of that month. Raises ValidationError otherwise."""
+    cleaned = str(text).strip()
+    if not _MONTH_PATTERN.match(cleaned):
+        raise ValidationError(messages.INVALID_MONTH)
+    try:
+        return datetime.strptime(cleaned + "-01", DATE_FORMAT).date()
+    except ValueError:  # e.g. 2026-13
+        raise ValidationError(messages.INVALID_MONTH)
 
 
 def format_date(value: date) -> str:

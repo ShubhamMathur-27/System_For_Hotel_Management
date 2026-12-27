@@ -29,3 +29,17 @@ class HotelSummary:
         """Build a HotelSummary from a database row."""
         return cls(row["id"], row["name"], row["average_rating"],
                    row["review_count"], row["lowest_price_paise"])
+
+
+@dataclass
+class AdminHotel:
+    """One line of the Admin's hotel list (also hotels that are switched off)."""
+    id: int
+    name: str
+    city_name: str
+    is_active: bool
+
+    @classmethod
+    def from_row(cls, row: sqlite3.Row) -> "AdminHotel":
+        """Build an AdminHotel from a database row."""
+        return cls(row["id"], row["name"], row["city_name"], bool(row["is_active"]))

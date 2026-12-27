@@ -39,3 +39,25 @@ def update_password(conn: sqlite3.Connection, user_id: int, password_hash: str, 
 def count_users(conn: sqlite3.Connection) -> int:
     """How many users exist."""
     return conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+
+
+def first_user_id(conn: sqlite3.Connection) -> int | None:
+    """The lowest user id (the admin created first), or None."""
+    return conn.execute("SELECT MIN(id) FROM users").fetchone()[0]
+
+
+def list_staff_users(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    """All Receptionist and Admin logins, in name order."""
+    return conn.execute(
+        "SELECT * FROM users WHERE role IN ('RECEPTIONIST', 'ADMIN') ORDER BY username").fetchall()
+
+
+def set_active(conn: sqlite3.Connection, user_id: int, is_active: bool) -> None:
+    """Switch a login on or off (logins are never deleted)."""
+    conn.execute("UPDATE users SET is_active = ? WHERE id = ?", (1 if is_active else 0, user_id))
+
+
+def count_active_admins(conn: sqlite3.Connection) -> int:
+    """How many Admin logins are switched on."""
+    return conn.execute(
+        "SELECT COUNT(*) FROM users WHERE role = 'ADMIN' AND is_active = 1").fetchone()[0]
